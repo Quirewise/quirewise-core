@@ -1,0 +1,290 @@
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "quirewise/core/base.h"
+#include "internal.h"
+
+#define QW_ARENA_ALIGN (sizeof(void *) * 2u)
+#define QW_ARENA_DEFAULT_BLOCK 4096u
+
+static size_t qw_align_up(size_t value, size_t alignment) {
+    if (alignment == 0) {
+        alignment = QW_ARENA_ALIGN;
+    }
+    return (value + alignment - 1u) & ~(alignment - 1u);
+}
+
+QwArena *qw_arena_create(size_t block_size) {
+    QwArena *arena = (QwArena *)calloc(1, sizeof(QwArena));
+    if (arena == NULL) {
+        return NULL;
+    }
+    if (block_size < 256u) {
+        block_size = QW_ARENA_DEFAULT_BLOCK;
+    }
+    arena->block_size = block_size;
+    return arena;
+}
+
+void qw_arena_destroy(QwArena *arena) {
+    QwArenaBlock *block;
+    if (arena == NULL) {
+        return;
+    }
+    block = arena->head;
+    while (block != NULL) {
+        QwArenaBlock *next = block->next;
+        free(block);
+        block = next;
+    }
+    free(arena);
+}
+
+static QwArenaBlock *qw_arena_new_block(QwArena *arena, size_t capacity) {
+    QwArenaBlock *block;
+    size_t header = offsetof(QwArenaBlock, data);
+    if (capacity < arena->block_size) {
+        capacity = arena->block_size;
+    }
+    block = (QwArenaBlock *)malloc(header + capacity);
+    if (block == NULL) {
+        return NULL;
+    }
+    block->next = arena->head;
+    block->used = 0;
+    block->capacity = capacity;
+    arena->head = block;
+    arena->bytes += capacity;
+    return block;
+}
+
+void *qw_arena_alloc(QwArena *arena, size_t size, size_t alignment) {
+    QwArenaBlock *block;
+    size_t offset;
+    unsigned char *base;
+
+    if (arena == NULL) {
+        return NULL;
+    }
+    if (size == 0) {
+        size = 1;
+    }
+    if (alignment < QW_ARENA_ALIGN) {
+        alignment = QW_ARENA_ALIGN;
+    }
+    if ((alignment & (alignment - 1u)) != 0) {
+        alignment = QW_ARENA_ALIGN;
+    }
+
+    /* Only the newest block is a bump target. Scanning every older block makes
+     * large documents quadratic once many blocks exist; unused tail space in an
+     * older block is intentionally abandoned. */
+    block = arena->head;
+    if (block != NULL) {
+        base = block->data;
+        offset = qw_align_up(
+                     (size_t)(base - (unsigned char *)block) + block->used,
+                     alignment) -
+                 (size_t)(base - (unsigned char *)block);
+        if (offset + size <= block->capacity) {
+            block->used = offset + size;
+            return base + offset;
+        }
+    }
+
+    block = qw_arena_new_block(arena, size + alignment);
+    if (block == NULL) {
+        return NULL;
+    }
+    base = block->data;
+    offset = qw_align_up((size_t)(base - (unsigned char *)block), alignment) -
+             (size_t)(base - (unsigned char *)block);
+    block->used = offset + size;
+    return base + offset;
+}
+
+void *qw_arena_zalloc(QwArena *arena, size_t size, size_t alignment) {
+    void *memory = qw_arena_alloc(arena, size, alignment);
+    if (memory != NULL) {
+        memset(memory, 0, size);
+    }
+    return memory;
+}
+
+char *qw_arena_strndup(QwArena *arena, const char *text, size_t length) {
+    char *copy;
+    if (text == NULL) {
+        return NULL;
+    }
+    copy = (char *)qw_arena_alloc(arena, length + 1u, 1);
+    if (copy == NULL) {
+        return NULL;
+    }
+    if (length > 0) {
+        memcpy(copy, text, length);
+    }
+    copy[length] = '\0';
+    return copy;
+}
+
+char *qw_arena_strdup(QwArena *arena, const char *text) {
+    if (text == NULL) {
+        return NULL;
+    }
+    return qw_arena_strndup(arena, text, strlen(text));
+}
+
+char *qw_arena_printf(QwArena *arena, const char *format, ...) {
+    va_list args;
+    va_list copy;
+    int needed;
+    char *out;
+
+    if (format == NULL) {
+        return NULL;
+    }
+    va_start(args, format);
+    va_copy(copy, args);
+    needed = vsnprintf(NULL, 0, format, copy);
+    va_end(copy);
+    if (needed < 0) {
+        va_end(args);
+        return NULL;
+    }
+    out = (char *)qw_arena_alloc(arena, (size_t)needed + 1u, 1);
+    if (out != NULL) {
+        vsnprintf(out, (size_t)needed + 1u, format, args);
+    }
+    va_end(args);
+    return out;
+}
+
+size_t qw_arena_bytes(const QwArena *arena) {
+    if (arena == NULL) {
+        return 0;
+    }
+    return arena->bytes;
+}
+
+/* ------------------------------------------------------------- buffer ---- */
+
+void qw_buffer_init(QwBuffer *buffer) {
+    if (buffer != NULL) {
+        buffer->data = NULL;
+        buffer->size = 0;
+        buffer->capacity = 0;
+    }
+}
+
+void qw_buffer_free(QwBuffer *buffer) {
+    if (buffer == NULL) {
+        return;
+    }
+    free(buffer->data);
+    buffer->data = NULL;
+    buffer->size = 0;
+    buffer->capacity = 0;
+}
+
+int qw_buffer_reserve(QwBuffer *buffer, size_t extra) {
+    size_t needed;
+    size_t capacity;
+    uint8_t *data;
+
+    if (buffer == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    needed = buffer->size + extra + 1u; /* keep room for a terminator */
+    if (needed < buffer->size) {
+        return QW_STATUS_ERR_OUT_OF_MEMORY;
+    }
+    if (needed <= buffer->capacity) {
+        return QW_STATUS_OK;
+    }
+    capacity = buffer->capacity ? buffer->capacity : 64u;
+    while (capacity < needed) {
+        if (capacity > ((size_t)-1) / 2u) {
+            capacity = needed;
+            break;
+        }
+        capacity *= 2u;
+    }
+    data = (uint8_t *)realloc(buffer->data, capacity);
+    if (data == NULL) {
+        return QW_STATUS_ERR_OUT_OF_MEMORY;
+    }
+    buffer->data = data;
+    buffer->capacity = capacity;
+    return QW_STATUS_OK;
+}
+
+int qw_buffer_append(QwBuffer *buffer, const void *data, size_t size) {
+    int status;
+    if (buffer == NULL || (data == NULL && size > 0)) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    status = qw_buffer_reserve(buffer, size);
+    if (status != QW_STATUS_OK) {
+        return status;
+    }
+    if (size > 0) {
+        memcpy(buffer->data + buffer->size, data, size);
+    }
+    buffer->size += size;
+    buffer->data[buffer->size] = '\0';
+    return QW_STATUS_OK;
+}
+
+int qw_buffer_append_cstr(QwBuffer *buffer, const char *text) {
+    if (text == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    return qw_buffer_append(buffer, text, strlen(text));
+}
+
+int qw_buffer_append_byte(QwBuffer *buffer, uint8_t byte) {
+    return qw_buffer_append(buffer, &byte, 1u);
+}
+
+int qw_buffer_appendf(QwBuffer *buffer, const char *format, ...) {
+    va_list args;
+    va_list copy;
+    int needed;
+    int status;
+
+    if (buffer == NULL || format == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    va_start(args, format);
+    va_copy(copy, args);
+    needed = vsnprintf(NULL, 0, format, copy);
+    va_end(copy);
+    if (needed < 0) {
+        va_end(args);
+        return QW_STATUS_ERR_INTERNAL;
+    }
+    status = qw_buffer_reserve(buffer, (size_t)needed);
+    if (status != QW_STATUS_OK) {
+        va_end(args);
+        return status;
+    }
+    vsnprintf((char *)buffer->data + buffer->size, (size_t)needed + 1u, format, args);
+    va_end(args);
+    buffer->size += (size_t)needed;
+    return QW_STATUS_OK;
+}
+
+int qw_buffer_terminate(QwBuffer *buffer) {
+    int status;
+    if (buffer == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    status = qw_buffer_reserve(buffer, 0);
+    if (status != QW_STATUS_OK) {
+        return status;
+    }
+    buffer->data[buffer->size] = '\0';
+    return QW_STATUS_OK;
+}
