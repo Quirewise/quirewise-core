@@ -578,6 +578,7 @@ int qw_sink_memory(QwBuffer *buffer, QwSink *out) {
     out->close = qw_memory_sink_close;
     out->ctx = sink;
     out->describe = NULL;
+    out->abort = NULL; /* release-only: abort falls back to close */
     return QW_STATUS_OK;
 }
 
@@ -780,6 +781,24 @@ static void qw_file_sink_describe(void *context, QwError *error) {
     *error = sink->error;
 }
 
+static int qw_file_sink_abort(void *context) {
+    QwFileSink *sink = (QwFileSink *)context;
+    if (sink == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    if (sink->file != NULL) {
+        fclose(sink->file);
+        sink->file = NULL;
+    }
+    if (sink->temp_path != NULL) {
+        qw_remove_path(sink->temp_path);
+    }
+    free(sink->final_path);
+    free(sink->temp_path);
+    free(sink);
+    return QW_STATUS_OK;
+}
+
 int qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
                  QwError *error) {
     QwFileSink *sink;
@@ -843,6 +862,7 @@ int qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
     out->close = qw_file_sink_close;
     out->ctx = sink;
     out->describe = qw_file_sink_describe;
+    out->abort = qw_file_sink_abort;
     return QW_STATUS_OK;
 }
 
@@ -856,6 +876,22 @@ int qw_sink_close(QwSink *sink) {
         return QW_STATUS_OK;
     }
     status = sink->close(sink->ctx);
+    memset(sink, 0, sizeof(*sink));
+    return status;
+}
+
+int qw_sink_abort(QwSink *sink) {
+    int status;
+    if (sink == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    if (sink->abort != NULL) {
+        status = sink->abort(sink->ctx);
+    } else if (sink->close != NULL) {
+        status = sink->close(sink->ctx);
+    } else {
+        status = QW_STATUS_OK;
+    }
     memset(sink, 0, sizeof(*sink));
     return status;
 }

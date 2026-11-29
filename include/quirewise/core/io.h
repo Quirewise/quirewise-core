@@ -45,6 +45,14 @@ typedef struct QwSink {
      * Zero when the sink has nothing extra to report.
      */
     void (*describe)(void *ctx, QwError *error);
+    /*
+     * Optional: discards uncommitted output and releases the sink. A file sink
+     * removes its temporary file and leaves the target untouched. Sinks that
+     * stream to a consumer (stdout) cannot roll back bytes already written;
+     * they only release their context. When null, qw_sink_abort() closes the
+     * sink instead.
+     */
+    int (*abort)(void *ctx);
 } QwSink;
 
 /* Memory source. The bytes remain owned by the caller for the source lifetime. */
@@ -92,6 +100,15 @@ QW_API int qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
 
 /* Flushes and closes; the return value is the close result. */
 QW_API int qw_sink_close(QwSink *sink);
+
+/*
+ * Discards uncommitted output and releases the sink. Use this instead of
+ * qw_sink_close() when the operation that produced the bytes failed: the file
+ * sink removes its temporary file, so a failed convert/write never creates a
+ * zero-byte target and never replaces an existing one. The return value is the
+ * abort result; an already released (zeroed) sink is a no-op.
+ */
+QW_API int qw_sink_abort(QwSink *sink);
 
 /* Copies the sink's failure detail into `error` (clears it on success). */
 QW_API void qw_sink_describe_error(const QwSink *sink, QwError *error);

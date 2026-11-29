@@ -824,6 +824,7 @@ int qw_write(const QwDocument *document, const char *target,
             counted.close = qw_counting_close;
             counted.ctx = counting;
             counted.describe = NULL;
+        counted.abort = NULL;
             status = provider->write.run(provider, projected_document, &effective,
                                          &counted, active_report);
             free(counting);
@@ -872,6 +873,7 @@ int qw_write(const QwDocument *document, const char *target,
     counted.close = qw_counting_close;
     counted.ctx = counting;
     counted.describe = NULL;
+        counted.abort = NULL;
 
     status = provider->write.run(provider, document, &effective, &counted,
                                  active_report);
