@@ -617,6 +617,12 @@ int qw_read(QwSource *source, const QwReadOptions *options,
         effective.repair_level = QW_REPAIR_NONE;
     }
 
+    /* The provider sees the format the registry settled on, so readers that
+     * label or parse by format never see an empty hint after detection. */
+    if (effective.format_hint == NULL || effective.format_hint[0] == '\0') {
+        effective.format_hint = format;
+    }
+
     status = qw_source_sha256(source, sha256, &error);
     if (status != QW_STATUS_OK) {
         if (report != NULL && qw_error_is_set(&error)) {
@@ -657,8 +663,7 @@ int qw_read(QwSource *source, const QwReadOptions *options,
     }
 
     guard = qw_guard_source_create(source, effective.cancel,
-                                   effective.cancel_context, metrics, 0);
-    if (guard == NULL) {
+                                   effective.cancel_context, metrics, 0);    if (guard == NULL) {
         qw_document_builder_destroy(builder);
         if (have_buffered) {
             qw_source_close(&buffered_source);
