@@ -30,7 +30,7 @@ extern "C" {
  * On failure the bytes produced before the error may already be appended to
  * `out`; the caller still owns and must free the buffer.
  */
-QW_API int qw_inflate(const void *data, size_t size, size_t max_output,
+QW_API QwStatus qw_inflate(const void *data, size_t size, size_t max_output,
                       QwBuffer *out, QwError *error);
 
 #ifdef __cplusplus

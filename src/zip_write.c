@@ -68,7 +68,7 @@ QwZipWriter *qw_zip_writer_create(QwArena *arena) {
     return writer;
 }
 
-int qw_zip_writer_add(QwZipWriter *writer, const char *name,
+QwStatus qw_zip_writer_add(QwZipWriter *writer, const char *name,
                              const void *data, size_t size) {
     QwZipWriteEntry *grown;
     if (writer == NULL || name == NULL || (data == NULL && size > 0)) {
@@ -95,7 +95,7 @@ int qw_zip_writer_add(QwZipWriter *writer, const char *name,
     return QW_STATUS_OK;
 }
 
-int qw_zip_writer_finish(QwZipWriter *writer, QwBuffer *out) {
+QwStatus qw_zip_writer_finish(QwZipWriter *writer, QwBuffer *out) {
     size_t i;
     uint32_t central_offset;
     uint32_t central_size = 0;

@@ -20,8 +20,8 @@
 typedef struct QwZipWriter QwZipWriter;
 
 QwZipWriter *qw_zip_writer_create(QwArena *arena);
-int qw_zip_writer_add(QwZipWriter *writer, const char *name,
+QwStatus qw_zip_writer_add(QwZipWriter *writer, const char *name,
                              const void *data, size_t size);
-int qw_zip_writer_finish(QwZipWriter *writer, QwBuffer *out);
+QwStatus qw_zip_writer_finish(QwZipWriter *writer, QwBuffer *out);
 
 #endif /* QUIREWISE_CORE_ZIP_WRITE_H */

@@ -123,7 +123,7 @@ static void qw_memory_close(void *context) {
     free(context);
 }
 
-int qw_source_memory(const void *data, size_t size, QwSource *out) {
+QwStatus qw_source_memory(const void *data, size_t size, QwSource *out) {
     QwMemorySource *source;
     if (out == NULL || (data == NULL && size > 0)) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -143,7 +143,7 @@ int qw_source_memory(const void *data, size_t size, QwSource *out) {
     return QW_STATUS_OK;
 }
 
-int qw_source_memory_slice(const void *data, size_t size, uint64_t offset,
+QwStatus qw_source_memory_slice(const void *data, size_t size, uint64_t offset,
                            uint64_t length, QwSource *out) {
     if (offset > size) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -202,7 +202,7 @@ static int qw_path_exists(const char *path) {
 
 /* ---------------------------------------------------------- directories --- */
 
-int qw_path_is_directory(const char *utf8_path, int *out_is_directory) {
+QwStatus qw_path_is_directory(const char *utf8_path, int *out_is_directory) {
     if (utf8_path == NULL || out_is_directory == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
@@ -269,7 +269,7 @@ static int qw_dir_compare(const void *left, const void *right) {
     return strcmp(*a, *b);
 }
 
-int qw_directory_files(const char *utf8_dir, char ***out_names,
+QwStatus qw_directory_files(const char *utf8_dir, char ***out_names,
                        size_t *out_count, QwError *error) {
     char **names = NULL;
     size_t count = 0u;
@@ -482,7 +482,7 @@ static void qw_file_close(void *context) {
     free(source);
 }
 
-int qw_source_file(const char *utf8_path, QwSource *out, QwError *error) {
+QwStatus qw_source_file(const char *utf8_path, QwSource *out, QwError *error) {
     QwFileSource *source;
     FILE *file;
 
@@ -563,7 +563,7 @@ static int qw_memory_sink_close(void *context) {
     return QW_STATUS_OK;
 }
 
-int qw_sink_memory(QwBuffer *buffer, QwSink *out) {
+QwStatus qw_sink_memory(QwBuffer *buffer, QwSink *out) {
     QwMemorySink *sink;
     if (buffer == NULL || out == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -799,7 +799,7 @@ static int qw_file_sink_abort(void *context) {
     return QW_STATUS_OK;
 }
 
-int qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
+QwStatus qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
                  QwError *error) {
     QwFileSink *sink;
     size_t length;
@@ -866,7 +866,7 @@ int qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
     return QW_STATUS_OK;
 }
 
-int qw_sink_close(QwSink *sink) {
+QwStatus qw_sink_close(QwSink *sink) {
     int status;
     if (sink == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -880,7 +880,7 @@ int qw_sink_close(QwSink *sink) {
     return status;
 }
 
-int qw_sink_abort(QwSink *sink) {
+QwStatus qw_sink_abort(QwSink *sink) {
     int status;
     if (sink == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -906,7 +906,7 @@ void qw_sink_describe_error(const QwSink *sink, QwError *error) {
     }
 }
 
-int qw_sink_write_all(QwSink *sink, const void *data, size_t size) {
+QwStatus qw_sink_write_all(QwSink *sink, const void *data, size_t size) {
     if (sink == NULL || sink->write == NULL || (data == NULL && size > 0)) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
@@ -915,7 +915,7 @@ int qw_sink_write_all(QwSink *sink, const void *data, size_t size) {
 
 /* ----------------------------------------------------------------- read --- */
 
-int qw_source_read_prefix(QwSource *source, size_t want, QwBuffer *out,
+QwStatus qw_source_read_prefix(QwSource *source, size_t want, QwBuffer *out,
                           QwError *error) {
     unsigned char chunk[32768];
     size_t remaining = want;
@@ -947,7 +947,7 @@ int qw_source_read_prefix(QwSource *source, size_t want, QwBuffer *out,
     return QW_STATUS_OK;
 }
 
-int qw_source_read_all(QwSource *source, QwBuffer *out, const QwLimits *limits,
+QwStatus qw_source_read_all(QwSource *source, QwBuffer *out, const QwLimits *limits,
                        QwError *error) {
     unsigned char chunk[65536];
     uint64_t total = 0;

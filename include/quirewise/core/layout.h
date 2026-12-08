@@ -68,7 +68,7 @@ typedef struct QwLayoutStats {
  * NULL. Nothing is appended when the Fixed view has no text runs; an empty
  * section is still created so the Flow view is present.
  */
-QW_API int qw_layout_fixed_to_flow(const QwDocument *document,
+QW_API QwStatus qw_layout_fixed_to_flow(const QwDocument *document,
                                    QwDocumentBuilder *builder,
                                    const QwLayoutOptions *options,
                                    QwLayoutStats *stats, QwReport *report);

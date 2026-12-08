@@ -57,7 +57,7 @@ QwArena *qw_document_builder_arena(QwDocumentBuilder *builder) {
     return builder == NULL ? NULL : builder->doc.arena;
 }
 
-int qw_document_builder_set_raw_source(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_set_raw_source(QwDocumentBuilder *builder,
                                        const void *data, size_t size) {
     uint8_t *copy;
     if (builder == NULL || (data == NULL && size > 0u)) {
@@ -78,7 +78,7 @@ int qw_document_builder_set_raw_source(QwDocumentBuilder *builder,
     return QW_STATUS_OK;
 }
 
-int qw_document_builder_set_source(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_set_source(QwDocumentBuilder *builder,
                                    const char *format, uint64_t size,
                                    const char *path) {
     if (builder == NULL) {
@@ -90,7 +90,7 @@ int qw_document_builder_set_source(QwDocumentBuilder *builder,
     return QW_STATUS_OK;
 }
 
-int qw_document_builder_set_provenance(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_set_provenance(QwDocumentBuilder *builder,
                                        const char *reader_id,
                                        const char *reader_version,
                                        const char *options_hash,
@@ -108,7 +108,7 @@ int qw_document_builder_set_provenance(QwDocumentBuilder *builder,
     return QW_STATUS_OK;
 }
 
-int qw_document_builder_set_provenance_confidence(
+QwStatus qw_document_builder_set_provenance_confidence(
     QwDocumentBuilder *builder, double confidence, int has_confidence) {
     if (builder == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -119,7 +119,7 @@ int qw_document_builder_set_provenance_confidence(
     return QW_STATUS_OK;
 }
 
-int qw_document_builder_add_provenance_range(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_add_provenance_range(QwDocumentBuilder *builder,
                                              uint64_t offset, uint64_t size) {
     QwByteRange *range;
     if (builder == NULL) {
@@ -147,7 +147,7 @@ void qw_document_builder_set_fingerprint(QwDocumentBuilder *builder,
     builder->options_hash = qw_arena_strdup(builder->doc.arena, options_hash);
 }
 
-int qw_document_builder_set_id(QwDocumentBuilder *builder, const char *id) {
+QwStatus qw_document_builder_set_id(QwDocumentBuilder *builder, const char *id) {
     if (builder == NULL || id == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
@@ -176,7 +176,7 @@ int qw_builder_add_warning_internal(QwDocumentBuilder *builder,
     return QW_STATUS_OK;
 }
 
-int qw_document_builder_add_warning(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_add_warning(QwDocumentBuilder *builder,
                                     const char *code, const char *message,
                                     const char *location) {
     return qw_builder_add_warning_internal(builder, code, message, location);
@@ -202,7 +202,7 @@ int qw_builder_add_loss_internal(QwDocumentBuilder *builder,
     return QW_STATUS_OK;
 }
 
-int qw_document_builder_add_loss(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_add_loss(QwDocumentBuilder *builder,
                                  QwLossFeature feature,
                                  QwLossSeverity severity, const char *detail) {
     return qw_builder_add_loss_internal(builder, feature, severity, detail);
@@ -225,7 +225,7 @@ void qw_builder_adopt_report(QwDocumentBuilder *builder, const QwReport *report)
     }
 }
 
-int qw_document_builder_add_link(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_add_link(QwDocumentBuilder *builder,
                                  const QwLink *link) {
     QwLink *copy;
     if (builder == NULL || link == NULL) {
@@ -244,7 +244,7 @@ int qw_document_builder_add_link(QwDocumentBuilder *builder,
     return QW_STATUS_OK;
 }
 
-int qw_document_builder_enable_view(QwDocumentBuilder *builder,
+QwStatus qw_document_builder_enable_view(QwDocumentBuilder *builder,
                                     QwViewKind kind) {
     if (builder == NULL || kind > QW_VIEW_SHEET) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -403,7 +403,7 @@ QwFixedTextRun *qw_fixed_block_add_text_run(QwFixedBlock *block) {
     return run;
 }
 
-int qw_fixed_page_set_reading_order(QwFixedPage *page, const size_t *order,
+QwStatus qw_fixed_page_set_reading_order(QwFixedPage *page, const size_t *order,
                                     size_t count, double confidence,
                                     int has_confidence) {
     QwFixedPageBox *box;
@@ -560,7 +560,7 @@ QwSheetCell *qw_worksheet_add_cell(QwWorksheet *worksheet, size_t row,
     return cell;
 }
 
-int qw_worksheet_add_merge(QwWorksheet *worksheet, QwCellRange range) {
+QwStatus qw_worksheet_add_merge(QwWorksheet *worksheet, QwCellRange range) {
     QwWorksheetBox *box;
     QwCellRange *merge;
     if (worksheet == NULL) {
@@ -584,7 +584,7 @@ int qw_worksheet_add_merge(QwWorksheet *worksheet, QwCellRange range) {
 
 /* ------------------------------------------------------------- payload --- */
 
-int qw_block_init_table(QwBlock *block, size_t rows, size_t columns,
+QwStatus qw_block_init_table(QwBlock *block, size_t rows, size_t columns,
                         int has_header) {
     QwBlockBox *box;
     QwCell *cells;
@@ -642,7 +642,7 @@ QwCell *qw_table_cell(QwBlock *block, size_t row, size_t column) {
     return &table->cells[row * table->column_count + column];
 }
 
-int qw_block_set_figure(QwBlock *block, const QwImage *image,
+QwStatus qw_block_set_figure(QwBlock *block, const QwImage *image,
                         const char *caption) {
     QwBlockBox *box;
     QwImage *target;
@@ -1137,7 +1137,7 @@ void qw_document_free(QwDocument *document) {
 
 /* ----------------------------------------------------------- iterators --- */
 
-int qw_flow_blocks(const QwDocument *document, QwBlockIter *iter) {
+QwStatus qw_flow_blocks(const QwDocument *document, QwBlockIter *iter) {
     if (document == NULL || iter == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
@@ -1170,7 +1170,7 @@ const QwBlock *qw_flow_block_next(const QwDocument *document,
     return NULL;
 }
 
-int qw_fixed_pages(const QwDocument *document, QwPageIter *iter) {
+QwStatus qw_fixed_pages(const QwDocument *document, QwPageIter *iter) {
     if (document == NULL || iter == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
@@ -1194,7 +1194,7 @@ const QwFixedPage *qw_fixed_page_next(const QwDocument *document,
     return &fixed->pages[iter->page++];
 }
 
-int qw_presentation_slides(const QwDocument *document, QwSlideIter *iter) {
+QwStatus qw_presentation_slides(const QwDocument *document, QwSlideIter *iter) {
     if (document == NULL || iter == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
@@ -1217,7 +1217,7 @@ const QwSlide *qw_slide_next(const QwDocument *document, QwSlideIter *iter) {
     return &presentation->slides[iter->slide++];
 }
 
-int qw_sheet_sheets(const QwDocument *document, QwSheetIter *iter) {
+QwStatus qw_sheet_sheets(const QwDocument *document, QwSheetIter *iter) {
     if (document == NULL || iter == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }

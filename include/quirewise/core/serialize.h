@@ -28,11 +28,11 @@ extern "C" {
  * Serializes a document. `out` receives the bytes; it is appended to, so the
  * caller initializes and frees it. Returns 0 on success.
  */
-QW_API int qw_document_serialize(const QwDocument *document, const char *format,
+QW_API QwStatus qw_document_serialize(const QwDocument *document, const char *format,
                                  QwBuffer *out);
 
 /* Parses an IR v1 JSON document into an owned document. */
-QW_API int qw_document_parse(const void *json, size_t size,
+QW_API QwStatus qw_document_parse(const void *json, size_t size,
                              QwDocument **out_document, QwError *error);
 
 #ifdef __cplusplus

@@ -494,13 +494,13 @@ typedef struct QwSheetIter {
     size_t sheet;
 } QwSheetIter;
 
-QW_API int qw_flow_blocks(const QwDocument *document, QwBlockIter *iter);
+QW_API QwStatus qw_flow_blocks(const QwDocument *document, QwBlockIter *iter);
 QW_API const QwBlock *qw_flow_block_next(const QwDocument *document, QwBlockIter *iter);
-QW_API int qw_fixed_pages(const QwDocument *document, QwPageIter *iter);
+QW_API QwStatus qw_fixed_pages(const QwDocument *document, QwPageIter *iter);
 QW_API const QwFixedPage *qw_fixed_page_next(const QwDocument *document, QwPageIter *iter);
-QW_API int qw_presentation_slides(const QwDocument *document, QwSlideIter *iter);
+QW_API QwStatus qw_presentation_slides(const QwDocument *document, QwSlideIter *iter);
 QW_API const QwSlide *qw_slide_next(const QwDocument *document, QwSlideIter *iter);
-QW_API int qw_sheet_sheets(const QwDocument *document, QwSheetIter *iter);
+QW_API QwStatus qw_sheet_sheets(const QwDocument *document, QwSheetIter *iter);
 QW_API const QwWorksheet *qw_sheet_next(const QwDocument *document, QwSheetIter *iter);
 
 /* -------------------------------------------------------------- builder --- */
@@ -521,45 +521,45 @@ QW_API QwArena *qw_document_builder_arena(QwDocumentBuilder *builder);
 QW_API QwMetadata *qw_document_builder_metadata(QwDocumentBuilder *builder);
 /* Copies the original source bytes into the document arena. Providers that can
  * write their own format losslessly use this for a byte-exact passthrough. */
-QW_API int qw_document_builder_set_raw_source(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_set_raw_source(QwDocumentBuilder *builder,
                                               const void *data, size_t size);
-QW_API int qw_document_builder_set_source(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_set_source(QwDocumentBuilder *builder,
                                           const char *format, uint64_t size,
                                           const char *path);
 /* reader_id/version and options hash are copied. */
-QW_API int qw_document_builder_set_provenance(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_set_provenance(QwDocumentBuilder *builder,
                                               const char *reader_id,
                                               const char *reader_version,
                                               const char *options_hash,
                                               double confidence,
                                               int has_confidence);
 /* Declaration of the byte ranges the provider consumed. */
-QW_API int qw_document_builder_add_provenance_range(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_add_provenance_range(QwDocumentBuilder *builder,
                                                     uint64_t offset, uint64_t size);
 /*
  * Reader confidence in the produced document (0..1). The core writes the
  * reader id/version/options hash; a provider refines only the confidence.
  */
-QW_API int qw_document_builder_set_provenance_confidence(
+QW_API QwStatus qw_document_builder_set_provenance_confidence(
     QwDocumentBuilder *builder, double confidence, int has_confidence);
 /* Fingerprint inputs; the builder hashes source_hash || 0x00 || options_hash. */
 QW_API void qw_document_builder_set_fingerprint(QwDocumentBuilder *builder,
                                                 const char *source_sha256,
                                                 const char *options_hash);
 /* Explicit id; overrides the computed fingerprint. */
-QW_API int qw_document_builder_set_id(QwDocumentBuilder *builder, const char *id);
-QW_API int qw_document_builder_add_warning(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_set_id(QwDocumentBuilder *builder, const char *id);
+QW_API QwStatus qw_document_builder_add_warning(QwDocumentBuilder *builder,
                                            const char *code, const char *message,
                                            const char *location);
-QW_API int qw_document_builder_add_loss(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_add_loss(QwDocumentBuilder *builder,
                                         QwLossFeature feature,
                                         QwLossSeverity severity,
                                         const char *detail);
-QW_API int qw_document_builder_add_link(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_add_link(QwDocumentBuilder *builder,
                                         const QwLink *link);
 
 /* Views. Enabling a view twice is a no-op. */
-QW_API int qw_document_builder_enable_view(QwDocumentBuilder *builder,
+QW_API QwStatus qw_document_builder_enable_view(QwDocumentBuilder *builder,
                                            QwViewKind kind);
 QW_API QwSection *qw_builder_add_flow_section(QwDocumentBuilder *builder);
 QW_API QwBlock *qw_flow_section_add_block(QwSection *section, QwBlockKind kind);
@@ -581,19 +581,19 @@ QW_API QwWorksheet *qw_builder_add_worksheet(QwDocumentBuilder *builder,
                                              const char *name);
 QW_API QwSheetCell *qw_worksheet_add_cell(QwWorksheet *worksheet, size_t row,
                                           size_t column);
-QW_API int qw_worksheet_add_merge(QwWorksheet *worksheet, QwCellRange range);
+QW_API QwStatus qw_worksheet_add_merge(QwWorksheet *worksheet, QwCellRange range);
 
 /* Table payload for a block/shape/fixed block. Replaces any previous table. */
-QW_API int qw_block_init_table(QwBlock *block, size_t rows, size_t columns,
+QW_API QwStatus qw_block_init_table(QwBlock *block, size_t rows, size_t columns,
                                int has_header);
 QW_API QwCell *qw_table_cell(QwBlock *block, size_t row, size_t column);
 
 /* Figure payload. Copies the image bytes into the document arena. */
-QW_API int qw_block_set_figure(QwBlock *block, const QwImage *image,
+QW_API QwStatus qw_block_set_figure(QwBlock *block, const QwImage *image,
                                const char *caption);
 
 /* Sets the reading order of a page from an array of block indices. */
-QW_API int qw_fixed_page_set_reading_order(QwFixedPage *page,
+QW_API QwStatus qw_fixed_page_set_reading_order(QwFixedPage *page,
                                            const size_t *order, size_t count,
                                            double confidence,
                                            int has_confidence);

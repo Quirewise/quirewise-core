@@ -40,7 +40,7 @@ const QwZipEntry *qw_zip_find(const QwZip *zip,
                                            const char *name);
 
 /* Reads and verifies one entry (stored or deflated). */
-int qw_zip_read(QwZip *zip, const QwZipEntry *entry,
+QwStatus qw_zip_read(QwZip *zip, const QwZipEntry *entry,
                        QwBuffer *out, QwError *error);
 
 #ifdef __cplusplus

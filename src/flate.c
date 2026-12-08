@@ -639,7 +639,7 @@ static int qw_flate_report(QwError *error, QwFlateResult result) {
 
 /* ---------------------------------------------------------------- entry -- */
 
-int qw_inflate(const void *data, size_t size, size_t max_output, QwBuffer *out,
+QwStatus qw_inflate(const void *data, size_t size, size_t max_output, QwBuffer *out,
                QwError *error) {
     const uint8_t *bytes = (const uint8_t *)data;
     QwInflateState state;

@@ -12,7 +12,7 @@ static size_t g_provider_count;
 static const QwPathReadDesc *g_path_readers[QW_MAX_PATH_READERS];
 static size_t g_path_reader_count;
 
-int qw_registry_register(const QwProvider *provider, QwError *error) {
+QwStatus qw_registry_register(const QwProvider *provider, QwError *error) {
     size_t i;
     if (provider == NULL || provider->id == NULL) {
         qw_error_set(error, QW_STATUS_ERR_INVALID_ARGUMENT,
@@ -42,7 +42,7 @@ void qw_registry_clear(void) {
     g_path_reader_count = 0;
 }
 
-int qw_registry_register_path_reader(const QwPathReadDesc *desc,
+QwStatus qw_registry_register_path_reader(const QwPathReadDesc *desc,
                                      QwError *error) {
     size_t i;
     if (desc == NULL || desc->provider_id == NULL || desc->run == NULL ||
@@ -211,7 +211,7 @@ static const char *qw_match_magic(const uint8_t *data, size_t size) {
     return best_format;
 }
 
-int qw_registry_detect_bytes(const void *data, size_t size, char *format_out,
+QwStatus qw_registry_detect_bytes(const void *data, size_t size, char *format_out,
                              size_t format_size) {
     const char *format;
     if (data == NULL || format_out == NULL || format_size == 0) {
@@ -229,7 +229,7 @@ int qw_registry_detect_bytes(const void *data, size_t size, char *format_out,
     return QW_STATUS_OK;
 }
 
-int qw_registry_detect(QwSource *source, char *format_out, size_t format_size,
+QwStatus qw_registry_detect(QwSource *source, char *format_out, size_t format_size,
                        QwError *error) {
     QwBuffer prefix;
     size_t span;
@@ -266,7 +266,7 @@ int qw_registry_detect(QwSource *source, char *format_out, size_t format_size,
     return status;
 }
 
-int qw_registry_format_from_extension(const char *path, char *format_out,
+QwStatus qw_registry_format_from_extension(const char *path, char *format_out,
                                       size_t format_size) {
     const char *dot;
     size_t i;
@@ -508,7 +508,7 @@ static void qw_describe_provider(QwBuffer *out, const QwProvider *provider) {
     qw_buffer_append_byte(out, '}');
 }
 
-int qw_registry_describe_json(QwBuffer *out, QwError *error) {
+QwStatus qw_registry_describe_json(QwBuffer *out, QwError *error) {
     size_t i;
     if (out == NULL) {
         qw_error_set(error, QW_STATUS_ERR_INVALID_ARGUMENT, "registry/invalid",

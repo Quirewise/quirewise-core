@@ -1203,7 +1203,7 @@ static void qw_write_metadata(QwBuffer *out, int depth, const QwMetadata *metada
 }
 /* -------------------------------------------------------------- top ------ */
 
-int qw_document_serialize(const QwDocument *document, const char *format,
+QwStatus qw_document_serialize(const QwDocument *document, const char *format,
                           QwBuffer *out) {
     size_t i;
 

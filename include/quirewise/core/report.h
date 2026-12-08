@@ -28,19 +28,19 @@ QW_API void qw_report_reset(QwReport *report);
 
 /* Error. Setting an error leaves earlier warnings and losses in place. */
 QW_API void qw_report_set_error(QwReport *report, const QwError *error);
-QW_API int qw_report_add_error(QwReport *report, QwStatus status,
+QW_API QwStatus qw_report_add_error(QwReport *report, QwStatus status,
                                const char *code, const char *message);
 QW_API const QwError *qw_report_error(const QwReport *report);
 QW_API int qw_report_failed(const QwReport *report);
 
 /* Warnings. */
-QW_API int qw_report_add_warning(QwReport *report, const char *code,
+QW_API QwStatus qw_report_add_warning(QwReport *report, const char *code,
                                  const char *message, const char *location);
 QW_API size_t qw_report_warning_count(const QwReport *report);
 QW_API const QwWarning *qw_report_warning(const QwReport *report, size_t index);
 
 /* Losses. */
-QW_API int qw_report_add_loss(QwReport *report, QwLossFeature feature,
+QW_API QwStatus qw_report_add_loss(QwReport *report, QwLossFeature feature,
                               QwLossSeverity severity, const char *detail);
 QW_API size_t qw_report_loss_count(const QwReport *report);
 QW_API const QwLoss *qw_report_loss(const QwReport *report, size_t index);
@@ -49,7 +49,7 @@ QW_API QwLossSeverity qw_report_loss_severity(const QwReport *report,
                                               QwLossFeature feature);
 
 /* Repair actions (only meaningful for reads that requested a repair level). */
-QW_API int qw_report_add_repair_action(QwReport *report, QwRepairLevel level,
+QW_API QwStatus qw_report_add_repair_action(QwReport *report, QwRepairLevel level,
                                        QwDamageKind damage, const char *code,
                                        const char *detail, double confidence,
                                        int has_confidence);

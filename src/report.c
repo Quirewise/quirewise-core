@@ -58,7 +58,7 @@ void qw_report_set_error(QwReport *report, const QwError *error) {
     }
 }
 
-int qw_report_add_error(QwReport *report, QwStatus status, const char *code,
+QwStatus qw_report_add_error(QwReport *report, QwStatus status, const char *code,
                         const char *message) {
     if (report == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -75,7 +75,7 @@ int qw_report_failed(const QwReport *report) {
     return report != NULL && report->error.status != QW_STATUS_OK;
 }
 
-int qw_report_add_warning(QwReport *report, const char *code,
+QwStatus qw_report_add_warning(QwReport *report, const char *code,
                           const char *message, const char *location) {
     QwWarning *warning;
     if (report == NULL) {
@@ -106,7 +106,7 @@ const QwWarning *qw_report_warning(const QwReport *report, size_t index) {
     return &report->warnings.items[index];
 }
 
-int qw_report_add_loss(QwReport *report, QwLossFeature feature,
+QwStatus qw_report_add_loss(QwReport *report, QwLossFeature feature,
                        QwLossSeverity severity, const char *detail) {
     QwLoss *loss;
     if (report == NULL) {
@@ -153,7 +153,7 @@ QwLossSeverity qw_report_loss_severity(const QwReport *report,
     return highest;
 }
 
-int qw_report_add_repair_action(QwReport *report, QwRepairLevel level,
+QwStatus qw_report_add_repair_action(QwReport *report, QwRepairLevel level,
                                 QwDamageKind damage, const char *code,
                                 const char *detail, double confidence,
                                 int has_confidence) {

@@ -75,14 +75,14 @@ QW_API void qw_convert_options_init(QwConvertOptions *options);
  * Reads a source into an owned document. On failure *out_document is NULL.
  * `report` may be NULL. The source remains owned by the caller.
  */
-QW_API int qw_read(QwSource *source, const QwReadOptions *options,
+QW_API QwStatus qw_read(QwSource *source, const QwReadOptions *options,
                    QwDocument **out_document, QwReport *report);
 
 /*
  * Writes a document to a sink. `target` is the canonical target format id
  * (for example "txt"). The sink is flushed but not closed.
  */
-QW_API int qw_write(const QwDocument *document, const char *target,
+QW_API QwStatus qw_write(const QwDocument *document, const char *target,
                     const QwWriteOptions *options, QwSink *sink,
                     QwReport *report);
 
@@ -90,7 +90,7 @@ QW_API int qw_write(const QwDocument *document, const char *target,
  * Reads a source and writes the result to `target` through a sink, selecting a
  * view the writer accepts and recording every loss.
  */
-QW_API int qw_convert(QwSource *source, const char *target,
+QW_API QwStatus qw_convert(QwSource *source, const char *target,
                       const QwConvertOptions *options, QwSink *sink,
                       QwReport *report);
 
@@ -105,9 +105,9 @@ QW_API int qw_convert(QwSource *source, const char *target,
  *
  * `qw_convert_path` is qw_read_path + qw_write with the same view selection.
  */
-QW_API int qw_read_path(const char *utf8_path, const QwReadOptions *options,
+QW_API QwStatus qw_read_path(const char *utf8_path, const QwReadOptions *options,
                         QwDocument **out_document, QwReport *report);
-QW_API int qw_convert_path(const char *utf8_path, const char *target,
+QW_API QwStatus qw_convert_path(const char *utf8_path, const char *target,
                            const QwConvertOptions *options, QwSink *sink,
                            QwReport *report);
 

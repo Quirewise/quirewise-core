@@ -12,7 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "quirewise/types/api.h"
+#include "quirewise/types/status.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -59,13 +59,13 @@ typedef struct QwBuffer {
 
 QW_API void qw_buffer_init(QwBuffer *buffer);
 QW_API void qw_buffer_free(QwBuffer *buffer);
-QW_API int qw_buffer_reserve(QwBuffer *buffer, size_t extra);
-QW_API int qw_buffer_append(QwBuffer *buffer, const void *data, size_t size);
-QW_API int qw_buffer_append_cstr(QwBuffer *buffer, const char *text);
-QW_API int qw_buffer_append_byte(QwBuffer *buffer, uint8_t byte);
-QW_API int qw_buffer_appendf(QwBuffer *buffer, const char *format, ...);
+QW_API QwStatus qw_buffer_reserve(QwBuffer *buffer, size_t extra);
+QW_API QwStatus qw_buffer_append(QwBuffer *buffer, const void *data, size_t size);
+QW_API QwStatus qw_buffer_append_cstr(QwBuffer *buffer, const char *text);
+QW_API QwStatus qw_buffer_append_byte(QwBuffer *buffer, uint8_t byte);
+QW_API QwStatus qw_buffer_appendf(QwBuffer *buffer, const char *format, ...);
 /* Appends a NUL byte without counting it in size; returns 0 on success. */
-QW_API int qw_buffer_terminate(QwBuffer *buffer);
+QW_API QwStatus qw_buffer_terminate(QwBuffer *buffer);
 
 #ifdef __cplusplus
 }

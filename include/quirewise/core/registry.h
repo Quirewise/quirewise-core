@@ -19,10 +19,10 @@ extern "C" {
 #endif
 
 /* Registers a provider. Registering the same provider twice is a no-op. */
-QW_API int qw_registry_register(const QwProvider *provider, QwError *error);
+QW_API QwStatus qw_registry_register(const QwProvider *provider, QwError *error);
 
 /* Registers an optional path-based reader (v0.5). One reader per provider id. */
-QW_API int qw_registry_register_path_reader(const QwPathReadDesc *desc,
+QW_API QwStatus qw_registry_register_path_reader(const QwPathReadDesc *desc,
                                             QwError *error);
 /* Looks up a path reader by format id, or by the owning provider id. */
 QW_API const QwPathReadDesc *qw_registry_path_reader_for_format(
@@ -47,12 +47,12 @@ QW_API const QwProvider *qw_registry_find_writer_for_target(const char *target);
  * only a hint and never overrides a magic match. Returns QW_STATUS_ERR_FORMAT
  * when no provider claims the bytes.
  */
-QW_API int qw_registry_detect(QwSource *source, char *format_out,
+QW_API QwStatus qw_registry_detect(QwSource *source, char *format_out,
                               size_t format_size, QwError *error);
-QW_API int qw_registry_detect_bytes(const void *data, size_t size,
+QW_API QwStatus qw_registry_detect_bytes(const void *data, size_t size,
                                     char *format_out, size_t format_size);
 /* Resolves a format id from a path extension (".pdf" -> "pdf"). */
-QW_API int qw_registry_format_from_extension(const char *path, char *format_out,
+QW_API QwStatus qw_registry_format_from_extension(const char *path, char *format_out,
                                              size_t format_size);
 
 /*
@@ -60,7 +60,7 @@ QW_API int qw_registry_format_from_extension(const char *path, char *format_out,
  * This is the only source of the published support matrix; hand written tables
  * are forbidden.
  */
-QW_API int qw_registry_describe_json(QwBuffer *out, QwError *error);
+QW_API QwStatus qw_registry_describe_json(QwBuffer *out, QwError *error);
 
 #ifdef __cplusplus
 }

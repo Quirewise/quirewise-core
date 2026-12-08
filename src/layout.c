@@ -611,7 +611,7 @@ static int qw_layout_emit_structures(const QwDocumentBuilder *builder,
     return QW_STATUS_OK;
 }
 
-int qw_layout_fixed_to_flow(const QwDocument *document,
+QwStatus qw_layout_fixed_to_flow(const QwDocument *document,
                             QwDocumentBuilder *builder,
                             const QwLayoutOptions *options, QwLayoutStats *stats,
                             QwReport *report) {

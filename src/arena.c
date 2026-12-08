@@ -188,7 +188,7 @@ void qw_buffer_free(QwBuffer *buffer) {
     buffer->capacity = 0;
 }
 
-int qw_buffer_reserve(QwBuffer *buffer, size_t extra) {
+QwStatus qw_buffer_reserve(QwBuffer *buffer, size_t extra) {
     size_t needed;
     size_t capacity;
     uint8_t *data;
@@ -220,7 +220,7 @@ int qw_buffer_reserve(QwBuffer *buffer, size_t extra) {
     return QW_STATUS_OK;
 }
 
-int qw_buffer_append(QwBuffer *buffer, const void *data, size_t size) {
+QwStatus qw_buffer_append(QwBuffer *buffer, const void *data, size_t size) {
     int status;
     if (buffer == NULL || (data == NULL && size > 0)) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
@@ -237,18 +237,18 @@ int qw_buffer_append(QwBuffer *buffer, const void *data, size_t size) {
     return QW_STATUS_OK;
 }
 
-int qw_buffer_append_cstr(QwBuffer *buffer, const char *text) {
+QwStatus qw_buffer_append_cstr(QwBuffer *buffer, const char *text) {
     if (text == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
     }
     return qw_buffer_append(buffer, text, strlen(text));
 }
 
-int qw_buffer_append_byte(QwBuffer *buffer, uint8_t byte) {
+QwStatus qw_buffer_append_byte(QwBuffer *buffer, uint8_t byte) {
     return qw_buffer_append(buffer, &byte, 1u);
 }
 
-int qw_buffer_appendf(QwBuffer *buffer, const char *format, ...) {
+QwStatus qw_buffer_appendf(QwBuffer *buffer, const char *format, ...) {
     va_list args;
     va_list copy;
     int needed;
@@ -276,7 +276,7 @@ int qw_buffer_appendf(QwBuffer *buffer, const char *format, ...) {
     return QW_STATUS_OK;
 }
 
-int qw_buffer_terminate(QwBuffer *buffer) {
+QwStatus qw_buffer_terminate(QwBuffer *buffer) {
     int status;
     if (buffer == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;

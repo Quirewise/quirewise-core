@@ -408,7 +408,7 @@ const QwZipEntry *qw_zip_find(const QwZip *zip,
     return NULL;
 }
 
-int qw_zip_read(QwZip *zip, const QwZipEntry *entry,
+QwStatus qw_zip_read(QwZip *zip, const QwZipEntry *entry,
                        QwBuffer *out, QwError *error) {
     size_t entry_index = 0;
     size_t initial_size;

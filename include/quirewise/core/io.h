@@ -56,14 +56,14 @@ typedef struct QwSink {
 } QwSink;
 
 /* Memory source. The bytes remain owned by the caller for the source lifetime. */
-QW_API int qw_source_memory(const void *data, size_t size, QwSource *out);
+QW_API QwStatus qw_source_memory(const void *data, size_t size, QwSource *out);
 
 /* Bounded slice of a memory region; offset/length are validated. */
-QW_API int qw_source_memory_slice(const void *data, size_t size, uint64_t offset,
+QW_API QwStatus qw_source_memory_slice(const void *data, size_t size, uint64_t offset,
                                   uint64_t length, QwSource *out);
 
 /* File source over a UTF-8 path (Windows paths are widened internally). */
-QW_API int qw_source_file(const char *utf8_path, QwSource *out, QwError *error);
+QW_API QwStatus qw_source_file(const char *utf8_path, QwSource *out, QwError *error);
 
 /*
  * Path helpers for multi-file page containers (v0.5 path read).
@@ -74,8 +74,8 @@ QW_API int qw_source_file(const char *utf8_path, QwSource *out, QwError *error);
  * name in byte order so the result is deterministic. The caller owns the list
  * and releases it with `qw_directory_files_free`.
  */
-QW_API int qw_path_is_directory(const char *utf8_path, int *out_is_directory);
-QW_API int qw_directory_files(const char *utf8_dir, char ***out_names,
+QW_API QwStatus qw_path_is_directory(const char *utf8_path, int *out_is_directory);
+QW_API QwStatus qw_directory_files(const char *utf8_dir, char ***out_names,
                               size_t *out_count, QwError *error);
 QW_API void qw_directory_files_free(char **names, size_t count);
 
@@ -86,7 +86,7 @@ QW_API void qw_source_close(QwSource *source);
 QW_API int qw_source_seekable(const QwSource *source);
 
 /* Appends exactly size bytes into an owned buffer. */
-QW_API int qw_sink_memory(QwBuffer *buffer, QwSink *out);
+QW_API QwStatus qw_sink_memory(QwBuffer *buffer, QwSink *out);
 
 /*
  * Atomic file sink: writes to a temporary file next to the target, fsyncs, then
@@ -95,11 +95,11 @@ QW_API int qw_sink_memory(QwBuffer *buffer, QwSink *out);
  * "io/exists"). Failure removes the temporary file and leaves the target
  * untouched.
  */
-QW_API int qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
+QW_API QwStatus qw_sink_file(const char *utf8_path, int overwrite, QwSink *out,
                         QwError *error);
 
 /* Flushes and closes; the return value is the close result. */
-QW_API int qw_sink_close(QwSink *sink);
+QW_API QwStatus qw_sink_close(QwSink *sink);
 
 /*
  * Discards uncommitted output and releases the sink. Use this instead of
@@ -108,13 +108,13 @@ QW_API int qw_sink_close(QwSink *sink);
  * zero-byte target and never replaces an existing one. The return value is the
  * abort result; an already released (zeroed) sink is a no-op.
  */
-QW_API int qw_sink_abort(QwSink *sink);
+QW_API QwStatus qw_sink_abort(QwSink *sink);
 
 /* Copies the sink's failure detail into `error` (clears it on success). */
 QW_API void qw_sink_describe_error(const QwSink *sink, QwError *error);
 
 /* Convenience: append exactly size bytes; returns 0 on success. */
-QW_API int qw_sink_write_all(QwSink *sink, const void *data, size_t size);
+QW_API QwStatus qw_sink_write_all(QwSink *sink, const void *data, size_t size);
 
 /* Budgets. Zero means "use the frozen default" after qw_limits_init. */
 typedef struct QwLimits {
@@ -144,10 +144,10 @@ QW_API void qw_limits_apply_defaults(QwLimits *limits);
  * Convenience: read the whole source into a buffer. Enforces limits.max_bytes
  * and reports RESOURCE on overrun. Rewinds seekable sources first.
  */
-QW_API int qw_source_read_all(QwSource *source, QwBuffer *out,
+QW_API QwStatus qw_source_read_all(QwSource *source, QwBuffer *out,
                               const QwLimits *limits, QwError *error);
 /* Reads up to `want` bytes from the current position. */
-QW_API int qw_source_read_prefix(QwSource *source, size_t want, QwBuffer *out,
+QW_API QwStatus qw_source_read_prefix(QwSource *source, size_t want, QwBuffer *out,
                                  QwError *error);
 
 /* Cancellation callback: returning nonzero requests cancellation. */

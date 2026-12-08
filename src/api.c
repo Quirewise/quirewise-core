@@ -498,7 +498,7 @@ static int qw_set_report_error(QwReport *report, QwStatus status,
     return (int)status;
 }
 
-int qw_read(QwSource *source, const QwReadOptions *options,
+QwStatus qw_read(QwSource *source, const QwReadOptions *options,
             QwDocument **out_document, QwReport *report) {
     QwReadOptions effective;
     QwLimits limits;
@@ -733,7 +733,7 @@ int qw_read(QwSource *source, const QwReadOptions *options,
 
 /* -------------------------------------------------------------- write ---- */
 
-int qw_write(const QwDocument *document, const char *target,
+QwStatus qw_write(const QwDocument *document, const char *target,
              const QwWriteOptions *options, QwSink *sink, QwReport *report) {
     QwWriteOptions effective;
     QwLimits limits;
@@ -902,7 +902,7 @@ int qw_write(const QwDocument *document, const char *target,
 
 /* ------------------------------------------------------------ convert ---- */
 
-int qw_convert(QwSource *source, const char *target,
+QwStatus qw_convert(QwSource *source, const char *target,
                const QwConvertOptions *options, QwSink *sink, QwReport *report) {
     QwConvertOptions effective;
     QwReadOptions read_options;
@@ -1097,7 +1097,7 @@ static const QwPathReadDesc *qw_path_select(const QwReadOptions *options,
     return NULL;
 }
 
-int qw_read_path(const char *utf8_path, const QwReadOptions *options,
+QwStatus qw_read_path(const char *utf8_path, const QwReadOptions *options,
                  QwDocument **out_document, QwReport *report) {
     QwReadOptions effective;
     QwLimits limits;
@@ -1252,7 +1252,7 @@ int qw_read_path(const char *utf8_path, const QwReadOptions *options,
     }
 }
 
-int qw_convert_path(const char *utf8_path, const char *target,
+QwStatus qw_convert_path(const char *utf8_path, const char *target,
                     const QwConvertOptions *options, QwSink *sink,
                     QwReport *report) {
     QwConvertOptions effective;

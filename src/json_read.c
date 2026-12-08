@@ -3631,7 +3631,7 @@ static int qw_json_parse_document(QwJsonParser *p,
 
 /* ------------------------------------------------------------- entry ----- */
 
-int qw_document_parse(const void *json, size_t size, QwDocument **out_document,
+QwStatus qw_document_parse(const void *json, size_t size, QwDocument **out_document,
                       QwError *error) {
     QwJsonParser parser;
     QwDocumentBuilder *builder;
