@@ -15,7 +15,7 @@
 
 #include "quirewise/core/base.h"
 #include "quirewise/core/io.h"
-#include "quirewise/core/status.h"
+#include "quirewise/types/status.h"
 
 typedef struct QwZipWriter QwZipWriter;
 

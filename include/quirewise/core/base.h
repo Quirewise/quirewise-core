@@ -12,6 +12,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "quirewise/types/api.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -20,25 +22,6 @@ extern "C" {
 #define QW_CORE_VERSION_MINOR 4
 #define QW_CORE_VERSION_PATCH 0
 #define QW_CORE_VERSION_STRING "0.5.0"
-
-#if defined(_WIN32)
-#  if defined(QW_CORE_BUILD_SHARED)
-#    if defined(QW_CORE_EXPORTS)
-#      define QW_API __declspec(dllexport)
-#    else
-#      define QW_API __declspec(dllimport)
-#    endif
-#  else
-#    define QW_API
-#  endif
-#elif defined(QW_CORE_BUILD_SHARED)
-#  define QW_API __attribute__((visibility("default")))
-#else
-#  define QW_API
-#endif
-
-/* Returned by every int-returning entry point; 0 is success. */
-#define QW_OK 0
 
 /* Opaque handles; definitions live in ir.h and report.h respectively. */
 typedef struct QwDocument QwDocument;

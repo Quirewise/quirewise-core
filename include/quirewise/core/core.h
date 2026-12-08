@@ -24,6 +24,6 @@
 #include "quirewise/core/repair.h"
 #include "quirewise/core/report.h"
 #include "quirewise/core/serialize.h"
-#include "quirewise/core/status.h"
+#include "quirewise/types/status.h"
 
 #endif /* QUIREWISE_CORE_CORE_H */

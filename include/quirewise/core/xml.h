@@ -9,7 +9,7 @@
 
 #include "quirewise/core/base.h"
 #include "quirewise/core/io.h"
-#include "quirewise/core/status.h"
+#include "quirewise/types/status.h"
 
 #ifdef __cplusplus
 extern "C" {

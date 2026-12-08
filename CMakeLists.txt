@@ -14,10 +14,18 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(CTest)
 
+if(NOT TARGET Quirewise::Types)
+    if(QUIREWISE_TYPES_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_TYPES_SOURCE_DIR}"
+                         "${CMAKE_CURRENT_BINARY_DIR}/quirewise-types")
+    else()
+        find_package(QuirewiseTypes CONFIG REQUIRED)
+    endif()
+endif()
+
 add_library(quirewise_core ${QW_LIBRARY_TYPE}
     src/arena.c
     src/base64.c
-    src/error.c
     src/flate.c
     src/zip.c
     src/zip_write.c
@@ -41,6 +49,7 @@ set_target_properties(quirewise_core PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON)
 target_compile_features(quirewise_core PUBLIC c_std_11)
+target_link_libraries(quirewise_core PUBLIC Quirewise::Types)
 target_include_directories(quirewise_core
     PUBLIC
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"

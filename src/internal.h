@@ -16,7 +16,7 @@
 #include "quirewise/core/registry.h"
 #include "quirewise/core/repair.h"
 #include "quirewise/core/report.h"
-#include "quirewise/core/status.h"
+#include "quirewise/types/status.h"
 
 /* ------------------------------------------------------------- arena ----- */
 
