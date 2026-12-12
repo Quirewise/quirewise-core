@@ -79,7 +79,7 @@ static QwArenaBlock *qw_arena_new_block(QwArena *arena, size_t capacity) {
 void *qw_arena_alloc(QwArena *arena, size_t size, size_t alignment) {
     if (arena != NULL) {
         if (size >= 32768u) {
-            static int trace_budget = 60;
+            static int trace_budget = 4000;
             arena->big_count++;
             arena->big_bytes += size;
             if (trace_budget > 0 && getenv("QW_ARENA_TRACE") != NULL) {
