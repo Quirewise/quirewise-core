@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(QuirewiseCore VERSION 0.16.0 LANGUAGES C)
+project(QuirewiseCore VERSION 0.17.0 LANGUAGES C)
 
 option(QUIREWISE_BUILD_SHARED "Build Quirewise libraries as shared libraries" OFF)
 option(QUIREWISE_CORE_SANITIZE "Build with address/undefined sanitizers" OFF)
@@ -48,6 +48,16 @@ set_target_properties(quirewise_core PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     C_STANDARD 11
     C_STANDARD_REQUIRED ON)
+string(REPLACE "." ";" QW_CORE_VERSION_PARTS "${PROJECT_VERSION}")
+list(GET QW_CORE_VERSION_PARTS 0 QW_CORE_VERSION_MAJOR)
+list(GET QW_CORE_VERSION_PARTS 1 QW_CORE_VERSION_MINOR)
+list(GET QW_CORE_VERSION_PARTS 2 QW_CORE_VERSION_PATCH)
+target_compile_definitions(quirewise_core PUBLIC
+    QW_CORE_VERSION_MAJOR=${QW_CORE_VERSION_MAJOR}
+    QW_CORE_VERSION_MINOR=${QW_CORE_VERSION_MINOR}
+    QW_CORE_VERSION_PATCH=${QW_CORE_VERSION_PATCH}
+    QW_CORE_VERSION_STRING="${PROJECT_VERSION}")
+
 target_compile_features(quirewise_core PUBLIC c_std_11)
 target_link_libraries(quirewise_core PUBLIC Quirewise::Types)
 target_include_directories(quirewise_core

@@ -18,10 +18,20 @@
 extern "C" {
 #endif
 
+/* Supplied by the build (CMake) so the reported version tracks the package
+ * version; the fallback below only applies to out-of-tree builds. */
+#ifndef QW_CORE_VERSION_MAJOR
 #define QW_CORE_VERSION_MAJOR 0
+#endif
+#ifndef QW_CORE_VERSION_MINOR
 #define QW_CORE_VERSION_MINOR 4
+#endif
+#ifndef QW_CORE_VERSION_PATCH
 #define QW_CORE_VERSION_PATCH 0
+#endif
+#ifndef QW_CORE_VERSION_STRING
 #define QW_CORE_VERSION_STRING "0.5.0"
+#endif
 
 /* Opaque handles; definitions live in ir.h and report.h respectively. */
 typedef struct QwDocument QwDocument;
