@@ -38,6 +38,7 @@ typedef struct QwReadOptions {
     void *cancel_context;
     /* The caller only needs metadata; readers may skip content extraction. */
     int metadata_only;
+    int text_only; /* text output: skip glyph images */
 } QwReadOptions;
 
 typedef struct QwWriteOptions {
