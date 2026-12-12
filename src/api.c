@@ -549,11 +549,12 @@ QwStatus qw_read(QwSource *source, const QwReadOptions *options,
     qw_limits_apply_defaults(&limits);
     effective.limits = limits;
 
-    /* Non-seekable sources are buffered once so detection, hashing and the
-     * provider all see the same bytes from offset zero. */
+    /* Buffer the input once so detection, hashing and the provider all see the
+     * same bytes from offset zero. This also keeps file sources as fast as
+     * memory sources: providers may issue many small reads while parsing. */
     memset(&buffered_source, 0, sizeof(buffered_source));
     qw_buffer_init(&buffered);
-    if (!qw_source_seekable(source)) {
+    {
         status = qw_source_read_all(source, &buffered, &limits, &error);
         if (status != QW_STATUS_OK) {
             if (report != NULL && qw_error_is_set(&error)) {

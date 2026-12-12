@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(QuirewiseCore VERSION 0.10.0 LANGUAGES C)
+project(QuirewiseCore VERSION 0.11.0 LANGUAGES C)
 
 option(QUIREWISE_BUILD_SHARED "Build Quirewise libraries as shared libraries" OFF)
 option(QUIREWISE_CORE_SANITIZE "Build with address/undefined sanitizers" OFF)
