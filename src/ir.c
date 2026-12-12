@@ -352,6 +352,24 @@ QwFixedPage *qw_builder_add_fixed_page(QwDocumentBuilder *builder,
     return &box->page;
 }
 
+QwStatus qw_fixed_page_reserve_blocks(QwFixedPage *page, size_t count) {
+    QwFixedPageBox *box;
+    if (page == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    box = (QwFixedPageBox *)page;
+    if (box->owner == NULL) {
+        return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    if (count <= box->blocks.capacity) {
+        return QW_STATUS_OK;
+    }
+    return (QwStatus)qw_grow_array(box->owner->doc.arena,
+                                   (void **)&box->blocks.items,
+                                   &box->blocks.capacity,
+                                   sizeof(QwFixedBlockBox), count);
+}
+
 QwFixedBlock *qw_fixed_page_add_block(QwFixedPage *page,
                                       QwFixedBlockKind kind) {
     QwFixedPageBox *box;

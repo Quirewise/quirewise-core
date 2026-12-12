@@ -568,6 +568,10 @@ QW_API QwRun *qw_block_add_run(QwBlock *block);
 QW_API QwFixedPage *qw_builder_add_fixed_page(QwDocumentBuilder *builder,
                                               double width, double height,
                                               int rotation);
+/* Reserves space for `count` blocks in one pass, so the block vector is
+ * allocated once instead of through repeated doublings. */
+QW_API QwStatus qw_fixed_page_reserve_blocks(QwFixedPage *page, size_t count);
+
 QW_API QwFixedBlock *qw_fixed_page_add_block(QwFixedPage *page,
                                              QwFixedBlockKind kind);
 QW_API QwFixedTextRun *qw_fixed_block_add_text_run(QwFixedBlock *block);
