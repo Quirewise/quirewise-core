@@ -1,6 +1,9 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 #include <string.h>
 
 #include "quirewise/core/base.h"
@@ -76,8 +79,25 @@ static QwArenaBlock *qw_arena_new_block(QwArena *arena, size_t capacity) {
 void *qw_arena_alloc(QwArena *arena, size_t size, size_t alignment) {
     if (arena != NULL) {
         if (size >= 32768u) {
+            static int trace_budget = 60;
             arena->big_count++;
             arena->big_bytes += size;
+            if (trace_budget > 0 && getenv("QW_ARENA_TRACE") != NULL) {
+                --trace_budget;
+                {
+                    uintptr_t caller =
+                        (uintptr_t)__builtin_return_address(0);
+#if defined(_WIN32)
+                    uintptr_t base =
+                        (uintptr_t)GetModuleHandleA(NULL);
+                    fprintf(stderr, "ARENA_TRACE size=%zu off=0x%llx\n", size,
+                            (unsigned long long)(caller - base));
+#else
+                    fprintf(stderr, "ARENA_TRACE size=%zu caller=%p\n", size,
+                            (void *)caller);
+#endif
+                }
+            }
         }
         if (size >= 1048576u) {
             arena->huge_count++;

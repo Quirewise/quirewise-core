@@ -1,5 +1,6 @@
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "quirewise/core/base.h"
@@ -15,6 +16,10 @@ int qw_grow_array(QwArena *arena, void **items, size_t *capacity,
     }
     if (needed <= *capacity) {
         return QW_STATUS_OK;
+    }
+    if (getenv("QW_ARENA_TRACE") != NULL) {
+        fprintf(stderr, "GROW item=%zu needed=%zu capacity=%zu\n", item_size,
+                needed, *capacity);
     }
     new_capacity = *capacity ? *capacity : 8u;
     while (new_capacity < needed) {
