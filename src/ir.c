@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -360,6 +361,10 @@ QwStatus qw_fixed_page_reserve_blocks(QwFixedPage *page, size_t count) {
     box = (QwFixedPageBox *)page;
     if (box->owner == NULL) {
         return QW_STATUS_ERR_INVALID_ARGUMENT;
+    }
+    if (getenv("QW_ARENA_STATS") != NULL) {
+        fprintf(stderr, "RESERVE page=%zu count=%zu capacity=%zu\n",
+                page->index, count, box->blocks.capacity);
     }
     if (count <= box->blocks.capacity) {
         return QW_STATUS_OK;

@@ -33,6 +33,19 @@ void qw_arena_destroy(QwArena *arena) {
     if (arena == NULL) {
         return;
     }
+    if (getenv("QW_ARENA_STATS") != NULL) {
+        size_t blocks = 0u;
+        size_t bytes = 0u;
+        for (block = arena->head; block != NULL; block = block->next) {
+            ++blocks;
+            bytes += block->capacity;
+        }
+        fprintf(stderr,
+                "ARENA blocks=%zu bytes=%zu big=%zu bigbytes=%zu huge=%zu "
+                "hugebytes=%zu\n",
+                blocks, bytes, arena->big_count, arena->big_bytes,
+                arena->huge_count, arena->huge_bytes);
+    }
     block = arena->head;
     while (block != NULL) {
         QwArenaBlock *next = block->next;
@@ -61,6 +74,16 @@ static QwArenaBlock *qw_arena_new_block(QwArena *arena, size_t capacity) {
 }
 
 void *qw_arena_alloc(QwArena *arena, size_t size, size_t alignment) {
+    if (arena != NULL) {
+        if (size >= 32768u) {
+            arena->big_count++;
+            arena->big_bytes += size;
+        }
+        if (size >= 1048576u) {
+            arena->huge_count++;
+            arena->huge_bytes += size;
+        }
+    }
     QwArenaBlock *block;
     size_t offset;
     unsigned char *base;

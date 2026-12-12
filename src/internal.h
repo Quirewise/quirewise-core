@@ -31,6 +31,10 @@ struct QwArena {
     QwArenaBlock *head;
     size_t block_size;
     size_t bytes;
+    size_t big_count;
+    size_t big_bytes;
+    size_t huge_count;
+    size_t huge_bytes;
 };
 
 /* --------------------------------------------------------- growable vec -- */
