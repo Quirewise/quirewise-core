@@ -39,6 +39,9 @@ typedef struct QwReadOptions {
     /* The caller only needs metadata; readers may skip content extraction. */
     int metadata_only;
     int text_only; /* text output: skip glyph images */
+    /* Skip glyph image runs in any output mode (structured IR stays
+     * text-only for readers whose fonts lack extractable glyphs). */
+    int skip_glyph_images;
 } QwReadOptions;
 
 typedef struct QwWriteOptions {
