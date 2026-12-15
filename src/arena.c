@@ -1,8 +1,12 @@
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #if defined(_WIN32)
 #include <windows.h>
+#endif
+#if defined(_MSC_VER)
+#include <intrin.h>
 #endif
 #include <string.h>
 
@@ -11,6 +15,18 @@
 
 #define QW_ARENA_ALIGN (sizeof(void *) * 2u)
 #define QW_ARENA_DEFAULT_BLOCK 4096u
+
+/* Best-effort return address for the QW_ARENA_TRACE diagnostic. MSVC has no
+ * __builtin_return_address; _ReturnAddress() is its intrinsic. Compilers with
+ * neither intrinsic report zero, so the diagnostic never becomes a link-time
+ * dependency in a consumer build. */
+#if defined(_MSC_VER)
+#define QW_ARENA_RETURN_ADDRESS() ((uintptr_t)_ReturnAddress())
+#elif defined(__GNUC__) || defined(__clang__)
+#define QW_ARENA_RETURN_ADDRESS() ((uintptr_t)__builtin_return_address(0))
+#else
+#define QW_ARENA_RETURN_ADDRESS() ((uintptr_t)0u)
+#endif
 
 static size_t qw_align_up(size_t value, size_t alignment) {
     if (alignment == 0) {
@@ -85,13 +101,14 @@ void *qw_arena_alloc(QwArena *arena, size_t size, size_t alignment) {
             if (trace_budget > 0 && getenv("QW_ARENA_TRACE") != NULL) {
                 --trace_budget;
                 {
-                    uintptr_t caller =
-                        (uintptr_t)__builtin_return_address(0);
+                    uintptr_t caller = QW_ARENA_RETURN_ADDRESS();
 #if defined(_WIN32)
                     uintptr_t base =
                         (uintptr_t)GetModuleHandleA(NULL);
                     fprintf(stderr, "ARENA_TRACE size=%zu off=0x%llx\n", size,
-                            (unsigned long long)(caller - base));
+                            (unsigned long long)((base != 0u && caller >= base)
+                                                     ? caller - base
+                                                     : 0u));
 #else
                     fprintf(stderr, "ARENA_TRACE size=%zu caller=%p\n", size,
                             (void *)caller);
