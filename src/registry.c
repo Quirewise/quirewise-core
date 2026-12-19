@@ -4,7 +4,7 @@
 #include "quirewise/core/registry.h"
 #include "internal.h"
 
-#define QW_MAX_PROVIDERS 64u
+#define QW_MAX_PROVIDERS 128u
 #define QW_MAX_PATH_READERS 16u
 
 static const QwProvider *g_providers[QW_MAX_PROVIDERS];

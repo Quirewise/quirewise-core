@@ -135,7 +135,7 @@ static const QwProvider fake_provider = {
     {fake_targets, 1, QW_VIEW_MASK(QW_VIEW_FLOW), QW_VIEW_MASK(QW_VIEW_FLOW),
      QW_FEATURE_TEXT | QW_FEATURE_LAYOUT, QW_TIER_T2, QW_QUALITY_B, fake_write},
     {0, 0, 0, 0, 0, 0},
-    {"conformance/txt", NULL, 0, "reports/txt.json"},
+{"corpus/quirewise-txt/txt@1.0", NULL, 0, "reports/quirewise-txt/txt.json"},
     fake_magic,
     1};
 

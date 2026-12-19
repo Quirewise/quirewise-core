@@ -26,6 +26,35 @@ target_link_libraries(tool PRIVATE Quirewise::Core)
 Options: `-DQUIREWISE_BUILD_SHARED=ON` builds a shared library,
 `-DQUIREWISE_CORE_SANITIZE=ON` enables ASan/UBSan (non-MSVC).
 
+## Protocol artefacts: IR, provider and corpus schemas
+
+Core owns the public protocol documents and the JSON Schemas used to validate
+them. They are installed with the package:
+
+| Installed path | Content |
+|---|---|
+| `share/QuirewiseCore/schema/ir-v1.schema.json` | Document IR v1 schema |
+| `share/QuirewiseCore/schema/provider-descriptor.schema.json` | `qw_registry_describe_json()` output schema |
+| `share/QuirewiseCore/schema/corpus-manifest.schema.json` | Corpus manifest schema (authoritative for validation) |
+| `share/doc/QuirewiseCore/ir-v1.md` | IR v1 specification |
+| `share/doc/QuirewiseCore/provider-contract.md` | Provider contract, including conformance references |
+| `share/doc/QuirewiseCore/corpus-policy.md` | Corpus, license and oracle policy |
+| `share/doc/QuirewiseCore/adr/` | ADR-0002 and ADR-0003 |
+
+`QwProviderConformance.corpus` is a logical reference
+`corpus/<owner-repo>/<name>@<version>` (for example
+`corpus/quirewise-pdf/pdf@1.0`) and `report` is
+`reports/<owner-repo>/<name>.json`. Corpus files live in the owning feature
+repository; `quirewise-cli/tests/conformance/corpus.lock.json` records owner
+paths, versions and SHA-256 values. Libraries and providers must not hard-code
+sibling repository directories.
+
+Validation is performed by `quirewise-check corpus` (missing schema, missing
+validator or missing manifest exits 2; bad hashes, duplicate ids, unknown
+licenses and uncovered formats exit 1). See `schema/README.md` for the
+migration provenance from the workspace plan documents and the retired
+conformance repository.
+
 ## Container utilities
 
 `quirewise/core/zip.h` and `quirewise/core/xml.h` expose the generic containers

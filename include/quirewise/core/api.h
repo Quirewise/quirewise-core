@@ -33,7 +33,9 @@ typedef struct QwReadOptions {
     int has_page_range;
     int repair_level;          /* QwRepairLevel */
     QwLimits limits;
-    uint32_t view_hints;       /* QW_VIEW_MASK of desired views; 0 = all */
+    uint32_t view_hints;       /* QW_VIEW_MASK of desired views; 0 = provider
+                                * default (all supported views; the PDF
+                                * provider defaults to Fixed-only) */
     QwCancelFn cancel;
     void *cancel_context;
     /* The caller only needs metadata; readers may skip content extraction. */

@@ -60,6 +60,12 @@ target_compile_definitions(quirewise_core PUBLIC
 
 target_compile_features(quirewise_core PUBLIC c_std_11)
 target_link_libraries(quirewise_core PUBLIC Quirewise::Types)
+# Do not re-export static archives embedded in a shared Core build (notably
+# Types symbols pulled from an installed static Types dependency).  GNU ld and
+# lld support this option; MSVC shared builds use their own export strategy.
+if(QUIREWISE_BUILD_SHARED AND (MINGW OR (UNIX AND NOT APPLE)))
+    target_link_options(quirewise_core PRIVATE "-Wl,--exclude-libs,ALL")
+endif()
 target_include_directories(quirewise_core
     PUBLIC
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
@@ -102,6 +108,27 @@ install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseCoreConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/QuirewiseCoreConfigVersion.cmake"
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewiseCore")
+
+# Protocol artefacts owned by Core (D07): IR/provider/corpus schemas and the
+# packed specifications. Installed so that quirewise-check and downstream
+# consumers can validate against the installed package instead of a workspace
+# documents directory.
+install(FILES
+    schema/ir-v1.schema.json
+    schema/provider-descriptor.schema.json
+    schema/corpus-manifest.schema.json
+    schema/README.md
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/QuirewiseCore/schema")
+install(FILES
+    docs/ir-v1.md
+    docs/provider-contract.md
+    docs/corpus-policy.md
+    LICENSE
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/QuirewiseCore")
+install(FILES
+    docs/adr/ADR-0002-document-ir-v1.md
+    docs/adr/ADR-0003-provider-contract.md
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/QuirewiseCore/adr")
 
 if(BUILD_TESTING)
     add_executable(quirewise_core_test tests/core_test.c)

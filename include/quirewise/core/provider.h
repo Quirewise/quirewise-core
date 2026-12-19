@@ -78,10 +78,10 @@ typedef struct QwProviderWriteDesc {
 } QwProviderWriteDesc;
 
 typedef struct QwProviderConformance {
-    const char *corpus;          /* corpus directory, may be NULL */
+    const char *corpus;          /* logical reference corpus/<owner-repo>/<name>@<version>, resolved by the CLI corpus lock; may be NULL */
     const char *const *oracle;   /* external oracle names, may be NULL */
     size_t oracle_count;
-    const char *report;          /* conformance report path, may be NULL */
+    const char *report;          /* reports/<owner-repo>/<name>.json produced by the CLI runner; may be NULL */
 } QwProviderConformance;
 
 /*
