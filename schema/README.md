@@ -39,4 +39,4 @@ integration runner writes the reports.
 ## Provenance
 
 The three JSON schemas and the Markdown reference documents are distributed
-with this package under the repository's LICENSE (MIT).
+with this package under the repository's LICENSE (Apache-2.0).
